@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
+  <url><loc>https://dutyfreelimitcheck.github.io/</loc><lastmod>2026-12-28</lastmod>
+    <video:video>
+      <video:thumbnail_loc>https://dutyfreelimitcheck.github.io/video/guide.jpg</video:thumbnail_loc>
+      <video:title>Ten steps. Two doors.</video:title>
+      <video:description>A traveller at the customs doors isn't sure what they can bring. This short film goes back to the night before, when the cases are still open, and checks everything first.</video:description>
+      <video:content_loc>https://dutyfreelimitcheck.github.io/video/guide.mp4</video:content_loc>
+      <video:duration>83</video:duration>
+      <video:publication_date>2026-12-28T12:00:00+00:00</video:publication_date>
+    </video:video>
+  </url>
+  <url><loc>https://dutyfreelimitcheck.github.io/cigarettes-and-tobacco.html</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://dutyfreelimitcheck.github.io/wine-and-alcohol.html</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://dutyfreelimitcheck.github.io/how-it-works.html</loc><lastmod>2026-12-28</lastmod></url>
+</urlset>

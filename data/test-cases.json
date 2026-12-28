@@ -1,0 +1,154 @@
+{
+  "about": {
+    "purpose": "Test cases for a checker of UK personal allowances, arriving in Great Britain. The rules are explained on the How it works page.",
+    "checked": "2026-12-27",
+    "rulesInForceFrom": "2026-10-01",
+    "sourceTypes": {
+      "official": "Worked example or direct statement printed by GOV.UK",
+      "official-service": "Example in the wording of HMRC's published code for its online service. We read the code, not the live page",
+      "ours": "Worked out by us from the rules. Not an official example"
+    },
+    "sources": {
+      "guide": "https://www.gov.uk/bringing-goods-into-uk-personal-use/arriving-in-Great-Britain",
+      "leaflet": "https://www.gov.uk/government/publications/travelling-to-the-uk/travelling-to-the-uk",
+      "service": "https://github.com/hmrc/bc-passengers-frontend/blob/HEAD/conf/messages",
+      "law": "https://www.legislation.gov.uk/uksi/1994/955"
+    },
+    "fields": {
+      "travellers": "Each traveller is checked separately. Limits are never added together",
+      "age": "In whole years. Under 17 there is no allowance for alcohol, tobacco or vaping liquid",
+      "privateCraft": "true if arriving by private plane or boat. Default false",
+      "commercial": "true if any goods are to be sold or paid for. Default false",
+      "basket": "List of [kind, how many, size of each]",
+      "used": "Percentage of the limit used, rounded to one decimal place. Decide 'over' from whole numbers, never from this",
+      "over": "Categories where tax is due on everything. An empty list means nothing to declare",
+      "answer": "nothing-to-declare, declare, or commercial"
+    },
+    "kinds": {
+      "beer": "ml", "cider": "ml", "still": "ml", "sparkling": "ml",
+      "over22": "ml of spirits and other alcohol over 22%",
+      "upTo22": "ml of other alcohol up to 22%, not beer, cider or wine",
+      "cigarettes": "number", "cigarillos": "number", "cigars": "number", "tobacco": "grams", "heated": "sticks",
+      "vape": "ml of liquid", "goods": "pence"
+    },
+    "categories": ["beerCider", "wine", "spiritsOther", "tobacco", "vaping", "otherGoods"],
+    "percentTolerance": 0.06
+  },
+  "cases": [
+    {"id": "O1", "source": "official", "from": "guide", "title": "19 litres of wine: tax on all of it", "travellers": [{"age": 40, "basket": [["still", 1, 19000]], "used": {"wine": 105.6}, "over": ["wine"], "answer": "declare"}]},
+    {"id": "O2", "source": "official", "from": "guide, leaflet", "title": "2 litres of spirits and 4.5 litres of fortified wine", "travellers": [{"age": 40, "basket": [["over22", 1, 2000], ["upTo22", 1, 4500]], "used": {"spiritsOther": 100}, "over": [], "answer": "nothing-to-declare"}]},
+    {"id": "O3", "source": "official", "from": "guide, leaflet", "title": "100 cigarettes and 25 cigars", "travellers": [{"age": 40, "basket": [["cigarettes", 100, 1], ["cigars", 25, 1]], "used": {"tobacco": 100}, "over": [], "answer": "nothing-to-declare"}]},
+    {"id": "O4", "source": "official", "from": "guide", "title": "200 cigarettes and 50 cigars: tax on both", "travellers": [{"age": 40, "basket": [["cigarettes", 200, 1], ["cigars", 50, 1]], "used": {"tobacco": 200}, "over": ["tobacco"], "answer": "declare"}]},
+    {"id": "O5", "source": "official", "from": "guide", "title": "100 ml of vaping liquid: tax on all of it", "travellers": [{"age": 40, "basket": [["vape", 1, 100]], "used": {"vaping": 200}, "over": ["vaping"], "answer": "declare"}]},
+    {"id": "O6", "source": "official", "from": "leaflet", "title": "20 litres of beer and 22 litres of cider", "travellers": [{"age": 40, "basket": [["beer", 1, 20000], ["cider", 1, 22000]], "used": {"beerCider": 100}, "over": [], "answer": "nothing-to-declare"}]},
+    {"id": "S1", "source": "official-service", "from": "service", "title": "50 litres of beer", "travellers": [{"age": 40, "basket": [["beer", 1, 50000]], "used": {"beerCider": 119}, "over": ["beerCider"], "answer": "declare"}]},
+    {"id": "S2", "source": "official-service", "from": "service", "title": "400 cigarettes and 10 cigars: tax on both", "travellers": [{"age": 40, "basket": [["cigarettes", 400, 1], ["cigars", 10, 1]], "used": {"tobacco": 220}, "over": ["tobacco"], "answer": "declare"}]},
+    {"id": "S3", "source": "official-service", "from": "service", "title": "£500 laptop and £100 watch: tax on both", "travellers": [{"age": 40, "basket": [["goods", 1, 50000], ["goods", 1, 10000]], "used": {"otherGoods": 153.8}, "over": ["otherGoods"], "answer": "declare"}]},
+    {"id": "S4", "source": "official-service", "from": "service", "title": "50 ml bottle and four 2 ml pods: tax on all 58 ml", "travellers": [{"age": 40, "basket": [["vape", 1, 50], ["vape", 4, 2]], "used": {"vaping": 116}, "over": ["vaping"], "answer": "declare"}]},
+
+    {"id": "B1", "source": "ours", "title": "Beer exactly at the limit: 84 cans of 500 ml", "travellers": [{"age": 30, "basket": [["beer", 84, 500]], "used": {"beerCider": 100}, "over": [], "answer": "nothing-to-declare"}]},
+    {"id": "B2", "source": "ours", "title": "95 cans of 440 ml", "travellers": [{"age": 30, "basket": [["beer", 95, 440]], "used": {"beerCider": 99.5}, "over": [], "answer": "nothing-to-declare"}]},
+    {"id": "B3", "source": "ours", "title": "96 cans of 440 ml: one can too many", "travellers": [{"age": 30, "basket": [["beer", 96, 440]], "used": {"beerCider": 100.6}, "over": ["beerCider"], "answer": "declare"}]},
+    {"id": "B4", "source": "ours", "title": "Beer and cider share one limit: 65 and 20 cans of 500 ml", "travellers": [{"age": 30, "basket": [["beer", 65, 500], ["cider", 20, 500]], "used": {"beerCider": 101.2}, "over": ["beerCider"], "answer": "declare"}]},
+
+    {"id": "W1", "source": "ours", "title": "24 bottles of wine, exactly at the limit", "travellers": [{"age": 30, "basket": [["still", 24, 750]], "used": {"wine": 100}, "over": [], "answer": "nothing-to-declare"}]},
+    {"id": "W2", "source": "ours", "title": "25 bottles of wine", "travellers": [{"age": 30, "basket": [["still", 25, 750]], "used": {"wine": 104.2}, "over": ["wine"], "answer": "declare"}]},
+    {"id": "W3", "source": "ours", "title": "12 still and 12 sparkling", "travellers": [{"age": 30, "basket": [["still", 12, 750], ["sparkling", 12, 750]], "used": {"wine": 100}, "over": [], "answer": "nothing-to-declare"}]},
+    {"id": "W4", "source": "ours", "title": "24 still and 12 sparkling: allowed before 1 October 2026, not now", "travellers": [{"age": 30, "basket": [["still", 24, 750], ["sparkling", 12, 750]], "used": {"wine": 150}, "over": ["wine"], "answer": "declare"}]},
+    {"id": "W5", "source": "ours", "title": "16 bottles of sparkling: over before 1 October 2026, allowed now", "travellers": [{"age": 30, "basket": [["sparkling", 16, 750]], "used": {"wine": 66.7}, "over": [], "answer": "nothing-to-declare"}]},
+    {"id": "W6", "source": "ours", "title": "Full spirits limit and 12 bottles of sparkling: separate limits now", "travellers": [{"age": 30, "basket": [["over22", 4, 1000], ["sparkling", 12, 750]], "used": {"spiritsOther": 100, "wine": 50}, "over": [], "answer": "nothing-to-declare"}]},
+
+    {"id": "A1", "source": "ours", "title": "5 bottles of spirits, 70 cl", "travellers": [{"age": 30, "basket": [["over22", 5, 700]], "used": {"spiritsOther": 87.5}, "over": [], "answer": "nothing-to-declare"}]},
+    {"id": "A2", "source": "ours", "title": "6 bottles of spirits, 70 cl", "travellers": [{"age": 30, "basket": [["over22", 6, 700]], "used": {"spiritsOther": 105}, "over": ["spiritsOther"], "answer": "declare"}]},
+    {"id": "A3", "source": "ours", "title": "12 bottles of port, exactly at the limit", "travellers": [{"age": 30, "basket": [["upTo22", 12, 750]], "used": {"spiritsOther": 100}, "over": [], "answer": "nothing-to-declare"}]},
+    {"id": "A4", "source": "ours", "title": "1 litre of gin and 9 bottles of port, exactly at the limit", "travellers": [{"age": 30, "basket": [["over22", 1, 1000], ["upTo22", 9, 750]], "used": {"spiritsOther": 100}, "over": [], "answer": "nothing-to-declare"}]},
+    {"id": "A5", "source": "ours", "title": "70 cl of gin and 10 bottles of port: just over", "travellers": [{"age": 30, "basket": [["over22", 1, 700], ["upTo22", 10, 750]], "used": {"spiritsOther": 100.8}, "over": ["spiritsOther"], "answer": "declare"}]},
+    {"id": "A6", "source": "ours", "title": "3 litres of whisky and 2 litres of cream liqueur at 17%", "travellers": [{"age": 30, "basket": [["over22", 3, 1000], ["upTo22", 2, 1000]], "used": {"spiritsOther": 97.2}, "over": [], "answer": "nothing-to-declare"}]},
+    {"id": "A7", "source": "ours", "title": "Awkward split that must be exactly 100%: 6 x 20 cl of spirits and 9 x 70 cl of vermouth", "travellers": [{"age": 30, "basket": [["over22", 6, 200], ["upTo22", 9, 700]], "used": {"spiritsOther": 100}, "over": [], "answer": "nothing-to-declare"}]},
+    {"id": "A8", "source": "ours", "title": "Full spirits limit and one miniature", "travellers": [{"age": 30, "basket": [["over22", 4, 1000], ["over22", 1, 50]], "used": {"spiritsOther": 101.3}, "over": ["spiritsOther"], "answer": "declare"}]},
+    {"id": "A9", "source": "ours", "title": "Unused limits cannot be moved: 5 litres of spirits and nothing else", "travellers": [{"age": 30, "basket": [["over22", 5, 1000]], "used": {"spiritsOther": 125}, "over": ["spiritsOther"], "answer": "declare"}]},
+
+    {"id": "T1", "source": "ours", "title": "10 packs of 20 cigarettes", "travellers": [{"age": 30, "basket": [["cigarettes", 10, 20]], "used": {"tobacco": 100}, "over": [], "answer": "nothing-to-declare"}]},
+    {"id": "T2", "source": "ours", "title": "10 packs of cigarettes and one cigar", "travellers": [{"age": 30, "basket": [["cigarettes", 10, 20], ["cigars", 1, 1]], "used": {"tobacco": 102}, "over": ["tobacco"], "answer": "declare"}]},
+    {"id": "T3", "source": "ours", "title": "5 pouches of 50 g", "travellers": [{"age": 30, "basket": [["tobacco", 5, 50]], "used": {"tobacco": 100}, "over": [], "answer": "nothing-to-declare"}]},
+    {"id": "T4", "source": "ours", "title": "9 pouches of 30 g", "travellers": [{"age": 30, "basket": [["tobacco", 9, 30]], "used": {"tobacco": 108}, "over": ["tobacco"], "answer": "declare"}]},
+    {"id": "T5", "source": "ours", "title": "All five kinds, 20% of each", "travellers": [{"age": 30, "basket": [["cigarettes", 40, 1], ["cigarillos", 20, 1], ["cigars", 10, 1], ["tobacco", 1, 50], ["heated", 40, 1]], "used": {"tobacco": 100}, "over": [], "answer": "nothing-to-declare"}]},
+    {"id": "T6", "source": "ours", "title": "120 cigarettes, 100 g and one cigarillo: just over", "travellers": [{"age": 30, "basket": [["cigarettes", 120, 1], ["tobacco", 2, 50], ["cigarillos", 1, 1]], "used": {"tobacco": 101}, "over": ["tobacco"], "answer": "declare"}]},
+    {"id": "T7", "source": "ours", "title": "10 packs of 20 heated tobacco sticks", "travellers": [{"age": 30, "basket": [["heated", 10, 20]], "used": {"tobacco": 100}, "over": [], "answer": "nothing-to-declare"}]},
+
+    {"id": "V1", "source": "ours", "title": "5 bottles of 10 ml, exactly at the limit", "travellers": [{"age": 30, "basket": [["vape", 5, 10]], "used": {"vaping": 100}, "over": [], "answer": "nothing-to-declare"}]},
+    {"id": "V2", "source": "ours", "title": "5 bottles of 10 ml and one 2 ml vape", "travellers": [{"age": 30, "basket": [["vape", 5, 10], ["vape", 1, 2]], "used": {"vaping": 104}, "over": ["vaping"], "answer": "declare"}]},
+    {"id": "V3", "source": "ours", "title": "60 ml with no nicotine still counts", "travellers": [{"age": 30, "basket": [["vape", 1, 60]], "used": {"vaping": 120}, "over": ["vaping"], "answer": "declare"}]},
+
+    {"id": "G1", "source": "ours", "title": "Goods of exactly £390", "travellers": [{"age": 30, "basket": [["goods", 1, 39000]], "used": {"otherGoods": 100}, "over": [], "answer": "nothing-to-declare"}]},
+    {"id": "G2", "source": "ours", "title": "Goods of £390.01: over, although the rounded percentage is 100", "travellers": [{"age": 30, "basket": [["goods", 1, 39001]], "used": {"otherGoods": 100}, "over": ["otherGoods"], "answer": "declare"}]},
+    {"id": "G3", "source": "ours", "title": "Several small gifts add up: 5 at £80", "travellers": [{"age": 30, "basket": [["goods", 5, 8000]], "used": {"otherGoods": 102.6}, "over": ["otherGoods"], "answer": "declare"}]},
+    {"id": "G4", "source": "ours", "title": "£300 of goods on an ordinary flight", "travellers": [{"age": 30, "basket": [["goods", 1, 30000]], "used": {"otherGoods": 76.9}, "over": [], "answer": "nothing-to-declare"}]},
+    {"id": "G5", "source": "ours", "title": "£300 of goods on a private boat", "travellers": [{"age": 30, "privateCraft": true, "basket": [["goods", 1, 30000]], "used": {"otherGoods": 111.1}, "over": ["otherGoods"], "answer": "declare"}]},
+    {"id": "G6", "source": "ours", "title": "Private plane: £270 exactly, and the wine limit does not change", "travellers": [{"age": 30, "privateCraft": true, "basket": [["goods", 1, 27000], ["still", 24, 750]], "used": {"otherGoods": 100, "wine": 100}, "over": [], "answer": "nothing-to-declare"}]},
+
+    {"id": "M1", "source": "ours", "title": "Every limit full at once", "travellers": [{"age": 30, "basket": [["beer", 84, 500], ["still", 24, 750], ["over22", 4, 1000], ["cigarettes", 10, 20], ["vape", 5, 10], ["goods", 1, 39000]], "used": {"beerCider": 100, "wine": 100, "spiritsOther": 100, "tobacco": 100, "vaping": 100, "otherGoods": 100}, "over": [], "answer": "nothing-to-declare"}]},
+    {"id": "M2", "source": "ours", "title": "Mixed basket with only the wine over", "travellers": [{"age": 30, "basket": [["beer", 20, 500], ["still", 20, 750], ["sparkling", 6, 750], ["cigarettes", 10, 20], ["goods", 1, 12000]], "used": {"beerCider": 23.8, "wine": 108.3, "tobacco": 100, "otherGoods": 30.8}, "over": ["wine"], "answer": "declare"}]},
+    {"id": "M3", "source": "ours", "title": "Two categories over, two within", "travellers": [{"age": 30, "basket": [["over22", 6, 700], ["still", 6, 750], ["cigarettes", 5, 20], ["goods", 1, 45000]], "used": {"spiritsOther": 105, "wine": 25, "tobacco": 50, "otherGoods": 115.4}, "over": ["spiritsOther", "otherGoods"], "answer": "declare"}]},
+    {"id": "M4", "source": "ours", "title": "Empty basket", "travellers": [{"age": 30, "basket": [], "used": {}, "over": [], "answer": "nothing-to-declare"}]},
+
+    {"id": "P1", "source": "ours", "title": "Couple with 24 bottles each", "travellers": [{"age": 30, "basket": [["still", 24, 750]], "used": {"wine": 100}, "over": [], "answer": "nothing-to-declare"}, {"age": 32, "basket": [["still", 24, 750]], "used": {"wine": 100}, "over": [], "answer": "nothing-to-declare"}]},
+    {"id": "P2", "source": "ours", "title": "Couple, but all 48 bottles belong to one person: limits cannot be combined", "travellers": [{"age": 30, "basket": [["still", 48, 750]], "used": {"wine": 200}, "over": ["wine"], "answer": "declare"}, {"age": 32, "basket": [], "used": {}, "over": [], "answer": "nothing-to-declare"}]},
+    {"id": "P3", "source": "ours", "title": "Couple with one £700 bag: one item cannot be split", "travellers": [{"age": 30, "basket": [["goods", 1, 70000]], "used": {"otherGoods": 179.5}, "over": ["otherGoods"], "answer": "declare"}, {"age": 32, "basket": [], "used": {}, "over": [], "answer": "nothing-to-declare"}]},
+    {"id": "P4", "source": "ours", "title": "Couple with £300 of their own goods each", "travellers": [{"age": 30, "basket": [["goods", 1, 30000]], "used": {"otherGoods": 76.9}, "over": [], "answer": "nothing-to-declare"}, {"age": 32, "basket": [["goods", 1, 30000]], "used": {"otherGoods": 76.9}, "over": [], "answer": "nothing-to-declare"}]},
+    {"id": "P5", "source": "ours", "title": "One has cigarettes, the other rolling tobacco", "travellers": [{"age": 30, "basket": [["cigarettes", 10, 20]], "used": {"tobacco": 100}, "over": [], "answer": "nothing-to-declare"}, {"age": 32, "basket": [["tobacco", 5, 50]], "used": {"tobacco": 100}, "over": [], "answer": "nothing-to-declare"}]},
+
+    {"id": "Y1", "source": "ours", "title": "Aged 16 with one bottle of wine: any amount must be declared", "travellers": [{"age": 16, "basket": [["still", 1, 750]], "used": {"wine": null}, "over": ["wine"], "answer": "declare"}]},
+    {"id": "Y2", "source": "ours", "title": "Aged 16 with one 2 ml vape", "travellers": [{"age": 16, "basket": [["vape", 1, 2]], "used": {"vaping": null}, "over": ["vaping"], "answer": "declare"}]},
+    {"id": "Y3", "source": "ours", "title": "Aged 10 with £200 of toys: the other goods limit still applies", "travellers": [{"age": 10, "basket": [["goods", 1, 20000]], "used": {"otherGoods": 51.3}, "over": [], "answer": "nothing-to-declare"}]},
+    {"id": "Y4", "source": "ours", "title": "Aged exactly 17: full limits", "travellers": [{"age": 17, "basket": [["still", 24, 750]], "used": {"wine": 100}, "over": [], "answer": "nothing-to-declare"}]},
+    {"id": "Y5", "source": "ours", "title": "Family: two adults with full wine limits, and a child of 15 with cider and a gift", "travellers": [{"age": 45, "basket": [["still", 24, 750]], "used": {"wine": 100}, "over": [], "answer": "nothing-to-declare"}, {"age": 44, "basket": [["sparkling", 24, 750]], "used": {"wine": 100}, "over": [], "answer": "nothing-to-declare"}, {"age": 15, "basket": [["cider", 6, 440], ["goods", 1, 5000]], "used": {"beerCider": null, "otherGoods": 12.8}, "over": ["beerCider"], "answer": "declare"}]},
+
+    {"id": "C1", "source": "ours", "title": "Two bottles of wine that a friend will pay for: commercial, so no allowance", "travellers": [{"age": 30, "commercial": true, "basket": [["still", 2, 750]], "answer": "commercial"}]}
+  ],
+  "sorting": {
+    "about": "Which kind a drink belongs to. 'base' is what the drink is made as; 'other' means not beer, cider or wine.",
+    "cases": [
+      {"id": "D1", "source": "official", "from": "guide", "drink": "Port", "base": "fortified", "abv": 20, "kind": "upTo22"},
+      {"id": "D2", "source": "official", "from": "guide", "drink": "Champagne", "base": "wine", "abv": 12, "kind": "wine"},
+      {"id": "D3", "source": "ours", "drink": "Exactly 22%", "base": "other", "abv": 22, "kind": "upTo22"},
+      {"id": "D4", "source": "ours", "drink": "Just over 22%", "base": "other", "abv": 22.1, "kind": "over22"},
+      {"id": "D5", "source": "ours", "drink": "Cream liqueur", "base": "other", "abv": 17, "kind": "upTo22"},
+      {"id": "D6", "source": "ours", "drink": "Apple cider", "base": "cider", "abv": 5, "kind": "cider"},
+      {"id": "D7", "source": "ours", "drink": "Apple cider of 8.5% or more (HMRC alcohol guide, 2.2.3)", "base": "cider", "abv": 8.5, "kind": "upTo22"},
+      {"id": "D8", "source": "ours", "drink": "Alcohol-free beer (2023 Act, section 44)", "base": "beer", "abv": 0.5, "kind": "goods"},
+      {"id": "D9", "source": "ours", "drink": "Low-alcohol beer of 1.2% (2023 Act, section 44)", "base": "beer", "abv": 1.2, "kind": "goods"},
+      {"id": "D10", "source": "ours", "drink": "Strawberry cider, 4% (HMRC alcohol guide, 2.2.3)", "base": "flavoured cider", "abv": 4, "kind": "upTo22"},
+      {"id": "D11", "source": "ours", "drink": "Mead, 14% (HMRC alcohol guide, 2.3 and 2.4)", "base": "other", "abv": 14, "kind": "upTo22"}
+    ]
+  },
+  "routes": {
+    "about": "Which rules apply to a journey. 'taxPaid' means tax was paid where the goods were bought. 'ukResident' matters only from Great Britain to Northern Ireland. Default for both is true.",
+    "answers": {
+      "gb-limits": "Run the basket check",
+      "nothing-to-declare": "Nothing to declare",
+      "ni-no-limits": "No limits for own use or gifts; show the amounts that may lead to questions",
+      "ni-limits": "Northern Ireland's lower limits: show them in words and link to GOV.UK",
+      "check-gov-uk": "Give no result; link to GOV.UK",
+      "commercial": "No allowance; must be declared"
+    },
+    "outsideEuForThis": ["Canary Islands", "Channel Islands", "Gibraltar", "Northern Cyprus"],
+    "cases": [
+      {"id": "R1", "source": "ours", "title": "Spain to Great Britain", "from": "Spain", "to": "GB", "expect": "gb-limits"},
+      {"id": "R2", "source": "ours", "title": "Ireland to Great Britain", "from": "Ireland", "to": "GB", "expect": "gb-limits"},
+      {"id": "R3", "source": "ours", "title": "Canary Islands to Great Britain: same limits as mainland Spain", "from": "Canary Islands", "to": "GB", "expect": "gb-limits"},
+      {"id": "R4", "source": "ours", "title": "Channel Islands to Great Britain", "from": "Channel Islands", "to": "GB", "expect": "gb-limits"},
+      {"id": "R5", "source": "ours", "title": "Turkey to Great Britain", "from": "Turkey", "to": "GB", "expect": "gb-limits"},
+      {"id": "R6", "source": "ours", "title": "Northern Ireland to Great Britain", "from": "Northern Ireland", "to": "GB", "expect": "nothing-to-declare"},
+      {"id": "R7", "source": "ours", "title": "Great Britain to Northern Ireland, UK resident, UK tax paid", "from": "Great Britain", "to": "NI", "expect": "nothing-to-declare"},
+      {"id": "R8", "source": "ours", "title": "Great Britain to Northern Ireland, not a UK resident", "from": "Great Britain", "to": "NI", "ukResident": false, "expect": "check-gov-uk"},
+      {"id": "R9", "source": "ours", "title": "Ireland to Northern Ireland, tax paid", "from": "Ireland", "to": "NI", "expect": "ni-no-limits"},
+      {"id": "R10", "source": "ours", "title": "Mainland Spain to Northern Ireland, tax paid", "from": "Spain", "to": "NI", "expect": "ni-no-limits"},
+      {"id": "R11", "source": "ours", "title": "Mainland Spain to Northern Ireland, tax not paid", "from": "Spain", "to": "NI", "taxPaid": false, "expect": "check-gov-uk"},
+      {"id": "R12", "source": "ours", "title": "Canary Islands to Northern Ireland: treated as outside the EU", "from": "Canary Islands", "to": "NI", "expect": "ni-limits"},
+      {"id": "R13", "source": "ours", "title": "Channel Islands to Northern Ireland", "from": "Channel Islands", "to": "NI", "expect": "ni-limits"},
+      {"id": "R14", "source": "ours", "title": "Turkey to Northern Ireland", "from": "Turkey", "to": "NI", "expect": "ni-limits"},
+      {"id": "R15", "source": "ours", "title": "Spain to Northern Ireland, goods to sell", "from": "Spain", "to": "NI", "commercial": true, "expect": "commercial"}
+    ]
+  }
+}
